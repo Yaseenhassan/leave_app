@@ -1,0 +1,2165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HOD Dashboard - College Leave System</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --info: #4895ef;
+            --warning: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gradient: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            --hod-gradient: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        /* Header */
+        .main-header {
+            background: var(--hod-gradient);
+            color: white;
+            padding: 1.2rem 1rem;
+            box-shadow: 0 4px 20px rgba(45, 106, 79, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .greeting h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+        
+        .greeting p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .role-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            border: 2px solid white;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .logout-btn:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        /* Main Content */
+        .main-container {
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Pending Applications Box with Approval Queue */
+        .pending-box {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 2.5rem;
+            border-left: 8px solid #2d6a4f;
+        }
+        
+        .pending-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .pending-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d6a4f;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .pending-count {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2d6a4f;
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+        
+        .pending-subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Approval Queue inside Pending Box */
+        .approval-queue {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px dashed #e0e0e0;
+        }
+        
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .queue-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d6a4f;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        /* Leave Applications Section */
+        .applications-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d6a4f;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        /* Apply Leave Button */
+        .apply-section {
+            text-align: center;
+            margin: 2.5rem 0;
+        }
+        
+        .apply-btn {
+            background: var(--hod-gradient);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(45, 106, 79, 0.4);
+        }
+        
+        .apply-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(45, 106, 79, 0.5);
+            color: white;
+        }
+        
+        /* Leave Cards */
+        .leave-card {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .leave-card:hover {
+            border-color: #2d6a4f;
+            box-shadow: 0 8px 25px rgba(45, 106, 79, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .leave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .staff-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .staff-avatar {
+            width: 50px;
+            height: 50px;
+            background: #e9f5e9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #2d6a4f;
+            border: 2px solid #c8e6c9;
+        }
+        
+        .staff-details h5 {
+            font-weight: 600;
+            margin: 0;
+            color: #333;
+        }
+        
+        .staff-details p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0.2rem 0 0 0;
+        }
+        
+        .leave-type {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d6a4f;
+        }
+        
+        .leave-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d6a4f;
+        }
+        
+        .detail-content h6 {
+            font-size: 0.9rem;
+            color: #666;
+            margin: 0;
+        }
+        
+        .detail-content p {
+            font-weight: 600;
+            margin: 0;
+            color: #333;
+        }
+        
+        /* Reason Box */
+        .reason-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        
+        .reason-box strong {
+            color: #2d6a4f;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        
+        .action-btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: none;
+            min-width: 120px;
+            justify-content: center;
+        }
+        
+        .approve-btn {
+            background: #d1f7c4;
+            color: #0a5c00;
+            border: 1px solid #a8e6a3;
+        }
+        
+        .approve-btn:hover {
+            background: #0a5c00;
+            color: white;
+        }
+        
+        .reject-btn {
+            background: #ffeaea;
+            color: #c00;
+            border: 1px solid #ffc9c9;
+        }
+        
+        .reject-btn:hover {
+            background: #c00;
+            color: white;
+        }
+        
+        .view-btn {
+            background: #e3f2fd;
+            color: var(--primary);
+            border: 1px solid #bbdefb;
+        }
+        
+        .view-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* No Data Message */
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        /* Modal Styles */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: var(--hod-gradient);
+            color: white;
+            border-bottom: none;
+            padding: 1.5rem;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .greeting h1 {
+                font-size: 1.5rem;
+            }
+            
+            .main-container {
+                padding: 1.5rem 1rem;
+            }
+            
+            .pending-box, .applications-section {
+                padding: 1.5rem;
+            }
+            
+            .leave-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .leave-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                justify-content: center;
+                width: 100%;
+            }
+            
+            .action-btn {
+                flex: 1;
+                min-width: 0;
+            }
+            
+            .queue-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .apply-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 1rem 2rem;
+            }
+            
+            .pending-count {
+                font-size: 2.5rem;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        /* HOD Apply Leave Form */
+        .form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #2d6a4f;
+            box-shadow: 0 0 0 0.25rem rgba(45, 106, 79, 0.15);
+        }
+        
+        .session-toggle {
+            display: flex;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            width: fit-content;
+        }
+        
+        .session-option {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 120px;
+            justify-content: center;
+        }
+        
+        .session-option.active {
+            background: #2d6a4f;
+            color: white;
+        }
+
+        /* Add to existing status classes */
+        .status-pending-hod {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-pending-superintendent {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status-pending-principal {
+            background: #cce5ff;
+            color: #004085;
+            border: 1px solid #b8daff;
+        }
+        /* HOD Stats Cards */
+    .hod-stats-section {
+        margin: 2rem 0 2.5rem 0;
+    }
+
+    .hod-stats-section .hod-stats-row {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .hod-stats-section .hod-stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s;
+        border: 2px solid #f0f0f0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .hod-stats-section .hod-stat-card:hover {
+        border-color: #2d6a4f;
+        box-shadow: 0 10px 25px rgba(45, 106, 79, 0.1);
+        transform: translateY(-3px);
+    }
+
+    .hod-stats-section .hod-stat-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        flex-shrink: 0;
+        border: 2px solid;
+    }
+
+    .hod-stats-section .hod-stat-icon.pending-icon {
+        background: rgba(255, 193, 7, 0.15);
+        color: #ffc107;
+        border-color: rgba(255, 193, 7, 0.3);
+    }
+
+    .hod-stats-section .hod-stat-icon.total-icon {
+        background: rgba(67, 97, 238, 0.15);
+        color: #4361ee;
+        border-color: rgba(67, 97, 238, 0.3);
+    }
+
+    .hod-stats-section .hod-stat-content {
+        text-align: left;
+        flex: 1;
+    }
+
+    .hod-stats-section .hod-stat-content h3 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0 0 0.3rem 0;
+        color: #2d6a4f;
+    }
+
+    .hod-stats-section .hod-stat-content p {
+        color: #666;
+        margin: 0;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hod-stats-section .hod-stat-card {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+            padding: 1.5rem 1rem;
+        }
+        
+        .hod-stats-section .hod-stat-content {
+            text-align: center;
+        }
+        
+        .hod-stats-section .hod-stat-content h3 {
+            font-size: 1.8rem;
+        }
+        
+        .hod-stats-section .hod-stat-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+        }
+    }
+        
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container-fluid">
+            <div class="header-content">
+                <div class="greeting">
+                    <h1>Welcome, {{ user.name }}! 👋</h1>
+                    <p>{{ user.designation }} • {{ user.department.name|default:"Administration" }}</p>
+                    <span class="role-badge"><i class="fas fa-user-tie"></i> HOD Dashboard</span>
+                </div>
+                
+                <div class="user-actions">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <a href="{% url 'logout' %}" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container fade-in">
+        <!-- Pending Applications Box with Approval Queue -->
+        <section class="pending-box">
+            <div class="pending-header">
+                <h2 class="pending-title">
+                    <i class="fas fa-clock"></i> Pending Applications
+                </h2>
+            </div>
+            
+            <div class="pending-count">
+                {{ pending_count }}
+            </div>
+            
+            <p class="pending-subtitle">
+                Leave applications awaiting your approval from {{ user.department.name }}
+            </p>
+            
+            <!-- Approval Queue inside Pending Box -->
+            <div class="approval-queue">
+                <div class="queue-header">
+                    <h3 class="queue-title">
+                        <i class="fas fa-tasks"></i> Approval Queue
+                    </h3>
+                </div>
+                
+                {% if pending_leaves %}
+                    {% for leave in pending_leaves %}
+                    <div class="leave-card fade-in">
+                        <div class="leave-header">
+                            <div class="staff-info">
+                                <div class="staff-avatar">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                                <div class="staff-details">
+                                    <h5>{{ leave.applicant.name }}</h5>
+                                    <p>{{ leave.applicant.designation }}</p>
+                                    <span class="status-indicator status-pending">
+                                        <i class="fas fa-clock"></i> 
+                                        {% if leave.current_approver == 'hod' %}
+                                            Awaiting HOD Approval
+                                        {% elif leave.current_approver == 'principal' %}
+                                            Awaiting Principal Approval
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <h4 class="leave-type">
+                                <i class="fas fa-umbrella-beach"></i> {{ leave.leave_type.name }}
+                            </h4>
+                        </div>
+                        
+                        <div class="leave-details">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-day"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <h6>Start Date</h6>
+                                    <p>{{ leave.start_date|date:"M d, Y" }}</p>
+                                    {% if leave.start_session %}
+                                    <small class="text-muted">({{ leave.start_session }})</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <h6>End Date</h6>
+                                    <p>{{ leave.end_date|date:"M d, Y" }}</p>
+                                    {% if leave.end_session %}
+                                    <small class="text-muted">({{ leave.end_session }})</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <h6>Total Days</h6>
+                                    <p>
+                                        {{ leave.total_days }} day{{ leave.total_days|pluralize }}
+                                        {% if leave.total_days == 0.5 %}(Half day){% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <h6>Applied On</h6>
+                                    <p>{{ leave.applied_date|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if leave.reason %}
+                        <div class="reason-box">
+                            <strong><i class="fas fa-comment-alt"></i> Reason:</strong>
+                            <p class="mt-1">{{ leave.reason }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="action-buttons">
+                            <button class="action-btn view-btn" onclick="viewApplication({{ leave.id }})">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                            <button class="action-btn reject-btn" onclick="showRejectModal({{ leave.id }}, '{{ leave.applicant.name }}')">
+                                <i class="fas fa-times-circle"></i> Reject
+                            </button>
+                            <button class="action-btn approve-btn" onclick="approveApplication({{ leave.id }}, '{{ leave.applicant.name }}')">
+                                <i class="fas fa-check-circle"></i> Approve
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-data">
+                        <i class="fas fa-check-circle"></i>
+                        <h4>No Pending Applications</h4>
+                        <p class="mt-2">All leave applications from your department have been processed.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Apply Leave Button (HOD can apply for themselves) -->
+        <section class="apply-section">
+            <button type="button" class="apply-btn" data-bs-toggle="modal" data-bs-target="#applyLeaveModal">
+                <i class="fas fa-plus-circle"></i> Apply for Leave (Direct to Principal)
+            </button>
+        </section>
+        <!-- 3. Stats Cards for HOD -->
+        <section class="hod-stats-section">
+            <div class="row g-4 justify-content-center hod-stats-row">
+                <!-- HOD's Pending Leaves Card -->
+                <div class="col-md-6">
+                    <div class="hod-stat-card">
+                        <div class="hod-stat-icon pending-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="hod-stat-content">
+                            <h3>{{ pending_hod_count }}</h3>
+                            <p>My Leaves Pending at Principal</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- HOD's Total Leaves Card -->
+                <div class="col-md-6">
+                    <div class="hod-stat-card">
+                        <div class="text-primary mb-1">
+                            <i class="fas fa-calendar-check fa-2x"></i>
+                        </div>
+                        <div class="h4 fw-bold text-dark">
+                            {{ user_total_days_taken|default:"0" }}
+                        </div>
+                        <div class="small text-muted">
+                            {% if request.user.is_hod or request.user.is_superintendent %}
+                                My Total Days Taken
+                            {% else %}
+                                Total Days Taken
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOD's Own Leaves Section -->
+        <section class="applications-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-user-tie"></i> My Leave Applications
+                </h2>
+            </div>
+
+            {% if hod_leaves %}
+                {% for leave in hod_leaves %}
+                <div class="leave-card fade-in">
+                    <div class="leave-header">
+                        <div>
+                            <h4 class="leave-type">
+                                <i class="fas fa-umbrella-beach"></i> {{ leave.leave_type.name }}
+                            </h4>
+                            <div class="mt-2">
+                                <span class="status-indicator 
+                                    {% if leave.status == 'pending' and leave.current_approver == 'principal' %}
+                                        status-pending-principal
+                                    {% elif leave.status == 'pending' %}
+                                        status-pending
+                                    {% else %}
+                                        status-{{ leave.status }}
+                                    {% endif %}">
+                                    <i class="fas fa-clock"></i> 
+                                    {% if leave.status == 'pending' %}
+                                        {% if leave.current_approver == 'principal' %}
+                                            Pending at Principal
+                                        {% else %}
+                                            {{ leave.get_status_display }}
+                                        {% endif %}
+                                    {% else %}
+                                        {{ leave.get_status_display }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="leave-details">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h6>Start Date</h6>
+                                <p>{{ leave.start_date|date:"M d, Y" }}</p>
+                                {% if leave.start_session %}
+                                <small class="text-muted">({{ leave.start_session }})</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h6>End Date</h6>
+                                <p>{{ leave.end_date|date:"M d, Y" }}</p>
+                                {% if leave.end_session %}
+                                <small class="text-muted">({{ leave.end_session }})</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h6>Total Days</h6>
+                                <p>
+                                    {{ leave.total_days }} day{{ leave.total_days|pluralize }}
+                                    {% if leave.total_days == 0.5 %}(Half day){% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h6>Applied On</h6>
+                                <p>{{ leave.applied_date|date:"M d, Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if leave.reason %}
+                    <div class="reason-box">
+                        <strong><i class="fas fa-comment-alt"></i> Reason:</strong>
+                        <p class="mt-1">{{ leave.reason }}</p>
+                    </div>
+                    {% endif %}
+                    
+                   
+                    <div class="action-buttons">
+                        {% if leave.can_cancel %}
+                        <button class="action-btn cancel-btn" 
+                                onclick="confirmHodCancel({{ leave.id }}, '{{ leave.leave_type.name|escapejs }}')">
+                            <i class="fas fa-times-circle"></i> Cancel Leave
+                        </button>
+                        {% endif %}
+                        <button class="action-btn view-btn" onclick="viewLeaveDetails({{ leave.id }})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                    
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <h4>No Leave Applications</h4>
+                    <p class="mt-2">You haven't applied for any leaves yet.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- Apply Leave Modal (HOD) -->
+    <div class="modal fade" id="applyLeaveModal" tabindex="-1" aria-labelledby="applyLeaveModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="applyLeaveModalLabel">
+                        <i class="fas fa-plus-circle"></i> Apply for Leave (Direct to Principal)
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <form id="hodLeaveForm" method="post" action="{% url 'hod_apply_leave' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle"></i> As HOD, your leave application will be sent directly to the Principal for approval.
+                        </div>
+                        
+                        <div class="row g-3">
+                            <!-- Leave Type -->
+                            <div class="col-md-6">
+                                <label class="form-label">Leave Type *</label>
+                                <select class="form-select" name="leave_type" required>
+                                    <option value="">Select Leave Type</option>
+                                    {% for leave_type in leave_types %}
+                                    <option value="{{ leave_type.id }}">{{ leave_type.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Start Date -->
+                            <div class="col-md-6">
+                                <label class="form-label">Start Date *</label>
+                                <input type="date" class="form-control" name="start_date" id="hodStartDate" required>
+                            </div>
+                            
+                            <!-- Start Session -->
+                            <div class="col-md-6">
+                                <label class="form-label">Start Session *</label>
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="start_session" id="hodStartFN" value="FN" checked>
+                                    <label class="btn btn-outline-success" for="hodStartFN">
+                                        <i class="fas fa-sun"></i> Forenoon (FN)
+                                    </label>
+                                    
+                                    <input type="radio" class="btn-check" name="start_session" id="hodStartAN" value="AN">
+                                    <label class="btn btn-outline-success" for="hodStartAN">
+                                        <i class="fas fa-moon"></i> Afternoon (AN)
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- End Date -->
+                            <div class="col-md-6">
+                                <label class="form-label">End Date *</label>
+                                <input type="date" class="form-control" name="end_date" id="hodEndDate" required>
+                            </div>
+                            
+                            <!-- End Session -->
+                            <div class="col-md-6">
+                                <label class="form-label">End Session *</label>
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="end_session" id="hodEndFN" value="FN" checked>
+                                    <label class="btn btn-outline-success" for="hodEndFN">
+                                        <i class="fas fa-sun"></i> Forenoon (FN)
+                                    </label>
+                                    
+                                    <input type="radio" class="btn-check" name="end_session" id="hodEndAN" value="AN">
+                                    <label class="btn btn-outline-success" for="hodEndAN">
+                                        <i class="fas fa-moon"></i> Afternoon (AN)
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Total Days Display -->
+                            <div class="col-md-6">
+                                <label class="form-label">Total Days</label>
+                                <input type="text" class="form-control" id="hodTotalDays" readonly style="background-color: #f8f9fa;">
+                            </div>
+                                
+                            <!-- Reason -->
+                            <div class="col-12">
+                                <label class="form-label">Reason (Optional)</label>
+                                <textarea class="form-control" name="reason" rows="3" placeholder="Enter reason for leave"></textarea>
+                            </div>
+                            
+                            <!-- Document Upload -->
+                            <div class="col-12">
+                                <label class="form-label">Attach Document (Optional)</label>
+                                <input type="file" class="form-control" name="document" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                <small class="text-muted">Accepted formats: PDF, JPG, PNG, DOC, DOCX (Max 5MB)</small>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="hodLeaveForm" class="btn btn-success">
+                        <i class="fas fa-paper-plane"></i> Submit to Principal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejection Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="rejectModalLabel">
+                        <i class="fas fa-times-circle"></i> Reject Leave Application
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="rejectForm" method="post" action="">
+                        {% csrf_token %}
+                        <input type="hidden" name="leave_id" id="rejectLeaveId">
+                        <p>You are rejecting the leave application of <strong id="rejectStaffName"></strong>.</p>
+                        
+                        <div class="mb-3">
+                            <label for="rejectReason" class="form-label">Rejection Reason (Optional)</label>
+                            <textarea class="form-control" id="rejectReason" name="rejection_reason" rows="3" placeholder="Enter reason for rejection"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="rejectForm" class="btn btn-danger">Confirm Rejection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        // View application details
+        
+        async function viewApplication(leaveId) {
+            // Show loading state
+            const modalHTML = `
+            <div class="modal fade" id="hodApprovalModal" tabindex="-1" aria-labelledby="hodApprovalModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header" style="background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%); color: white;">
+                            <h5 class="modal-title" id="hodApprovalModalLabel">
+                                <i class="fas fa-clipboard-check"></i> Review Leave Application
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="hodModalLoading" class="text-center py-5">
+                                <div class="spinner-border text-light" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2 text-white">Loading application details...</p>
+                            </div>
+                            <div id="hodModalContent" style="display: none;">
+                                <!-- Content will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="modal-footer" id="hodModalFooter" style="display: none;">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-danger" onclick="rejectApplication(leaveId)">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                            <button type="button" class="btn btn-success" onclick="approveApplication(leaveId)">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById('hodApprovalModal');
+            if (existingModal) existingModal.remove();
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            const modal = new bootstrap.Modal(document.getElementById('hodApprovalModal'));
+            modal.show();
+            
+            // Store leaveId in modal for use in approve/reject functions
+            document.getElementById('hodApprovalModal').dataset.leaveId = leaveId;
+            
+            // Fetch leave details
+            try {
+                const response = await fetch(`/leaves/get-leave-details/${leaveId}/`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    populateHODApprovalDetails(data.leave, leaveId);
+                } else {
+                    showHODError(data.error || 'Failed to load application details');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showHODError('Network error. Please try again.');
+            }
+        }
+
+        function formatToIST(dateTimeString) {
+            if (!dateTimeString || dateTimeString === 'N/A' || dateTimeString === 'None') {
+                return 'N/A';
+            }
+            
+            try {
+                console.log('Original date string:', dateTimeString);
+                
+                // Handle different date formats from Django
+                let date;
+                
+                // Format 1: ISO string from Django "2025-01-15T10:30:00Z"
+                if (dateTimeString.includes('T') && dateTimeString.includes('Z')) {
+                    date = new Date(dateTimeString);
+                }
+                // Format 2: Django datetime without Z "2025-01-15 10:30:00"
+                else if (dateTimeString.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)) {
+                    date = new Date(dateTimeString.replace(' ', 'T') + 'Z');
+                }
+                // Format 3: Already formatted date like "15-01-2025 10:30"
+                else if (dateTimeString.match(/^\d{2}-\d{2}-\d{4}/)) {
+                    // Convert "DD-MM-YYYY HH:MM" to Date object
+                    const [datePart, timePart] = dateTimeString.split(' ');
+                    const [day, month, year] = datePart.split('-');
+                    const [hours, minutes] = timePart ? timePart.split(':') : ['00', '00'];
+                    
+                    // Create date in UTC first, then add IST offset
+                    date = new Date(Date.UTC(year, month-1, day, hours, minutes));
+                }
+                // Format 4: Try as is
+                else {
+                    date = new Date(dateTimeString);
+                }
+                
+                console.log('Parsed date:', date);
+                
+                if (isNaN(date.getTime())) {
+                    console.error('Invalid date');
+                    return dateTimeString;
+                }
+                
+                // Add IST offset (UTC + 5:30)
+                const istOffset = 5.5 * 60 * 60 * 1000;
+                const istDate = new Date(date.getTime());
+                
+                console.log('IST date:', istDate);
+                
+                // Format to Indian format
+                const options = {
+                    timeZone: 'Asia/Kolkata',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                };
+                
+                return istDate.toLocaleString('en-IN', options);
+                
+            } catch (error) {
+                console.error('Error in formatToIST:', error);
+                return dateTimeString;
+            }
+        }
+        // Function to populate HOD approval modal
+        function populateHODApprovalDetails(leave, leaveId) {
+            const modalContent = document.getElementById('hodModalContent');
+            const modalLoading = document.getElementById('hodModalLoading');
+            const modalFooter = document.getElementById('hodModalFooter');
+            
+            // Hide loading, show content and footer
+            modalLoading.style.display = 'none';
+            modalContent.style.display = 'block';
+            modalFooter.style.display = 'flex';
+            
+            // Update footer buttons with correct leaveId
+            modalFooter.innerHTML = `
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger" onclick="showRejectModal(${leaveId})">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                <button type="button" class="btn btn-success" onclick="approveApplication(${leaveId})">
+                    <i class="fas fa-check"></i> Approve
+                </button>
+            `;
+            
+            // Create document section
+            let documentSection = '';
+            if (leave.has_document) {
+                documentSection = `
+                <div class="card mt-3 border-success">
+                    <div class="card-header bg-success bg-opacity-10 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 text-success">
+                            <i class="fas fa-paperclip"></i> Supporting Document
+                        </h6>
+                        <span class="badge bg-success">${leave.document_type || 'File'}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                ${getFileIcon(leave.document_type)}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">${leave.document_name}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> Uploaded: ${leave.uploaded_at}
+                                </small>
+                                ${leave.file_size ? `<br><small class="text-muted"><i class="fas fa-hdd"></i> Size: ${leave.file_size}</small>` : ''}
+                            </div>
+                            <div class="btn-group" role="group">
+                                <a href="${leave.document_url}" 
+                                target="_blank" 
+                                class="btn btn-sm btn-outline-success"
+                                download="${leave.document_name}">
+                                    <i class="fas fa-download"></i> Download
+                                </a>
+                                ${leave.is_image ? `
+                                <button class="btn btn-sm btn-outline-info" onclick="previewHODDocument('${leave.document_url}')">
+                                    <i class="fas fa-eye"></i> Preview
+                                </button>
+                                ` : leave.document_type === 'pdf' ? `
+                                <a href="${leave.document_url}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-eye"></i> View PDF
+                                </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            } else {
+                documentSection = `
+                <div class="alert alert-warning mt-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle fa-lg me-3"></i>
+                        <div>
+                            <p class="mb-0"><strong>No supporting document uploaded.</strong></p>
+                            <small class="text-muted">The applicant did not attach any supporting document for verification.</small>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            
+            // Status badge with HOD-specific styling
+            const statusBadge = `<span class="badge bg-warning px-3 py-2">${leave.status} (Pending HOD Approval)</span>`;
+            
+            modalContent.innerHTML = `
+            <div class="alert alert-info">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-info-circle fa-2x me-3"></i>
+                    <div>
+                        <h6 class="alert-heading mb-1">Review Required</h6>
+                        <p class="mb-0">You are reviewing a leave application from a department member. Please verify the details and supporting documents before approving or rejecting.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-muted border-bottom pb-2">
+                        <i class="fas fa-user-tie me-2"></i>Applicant Information
+                    </h6>
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td width="40%"><strong>Name:</strong></td>
+                            <td><strong class="text-success">${leave.applicant_name}</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Department:</strong></td>
+                            <td>${leave.department}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Designation:</strong></td>
+                            <td>${leave.designation}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PEN Number:</strong></td>
+                            <td>${leave.pen_number}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Application Date:</strong></td>
+                            <td>${formatToIST(leave.applied_date)}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted border-bottom pb-2">
+                        <i class="fas fa-calendar-check me-2"></i>Leave Details
+                    </h6>
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td width="40%"><strong>Leave Type:</strong></td>
+                            <td><strong>${leave.leave_type}</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Period:</strong></td>
+                            <td><span class="badge bg-primary">${leave.start_date}</span> to <span class="badge bg-primary">${leave.end_date}</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sessions:</strong></td>
+                            <td><span class="badge bg-info">${leave.start_session}</span> to <span class="badge bg-info">${leave.end_session}</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Days:</strong></td>
+                            <td><span class="badge bg-warning">${leave.number_of_days} day(s)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status:</strong></td>
+                            <td>${statusBadge}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <h6 class="text-muted border-bottom pb-2">
+                    <i class="fas fa-comment-medical me-2"></i>Reason for Leave
+                </h6>
+                <div class="p-3 bg-light rounded border">
+                    <p class="mb-0">${leave.reason || '<em class="text-muted">No reason provided by applicant</em>'}</p>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h6 class="text-muted border-bottom pb-2">
+                    <i class="fas fa-file-contract me-2"></i>Verification Documents
+                </h6>
+                ${documentSection}
+            </div>
+            
+            <style>
+                .timeline {
+                    position: relative;
+                    padding-left: 30px;
+                }
+                .timeline:before {
+                    content: '';
+                    position: absolute;
+                    left: 10px;
+                    top: 0;
+                    bottom: 0;
+                    width: 2px;
+                    background: linear-gradient(to bottom, #2d6a4f, #1b4332);
+                }
+                .img-preview-container {
+                    background: #f8f9fa;
+                    border-radius: 10px;
+                    padding: 20px;
+                    border: 2px dashed #2d6a4f;
+                }
+            </style>
+            `;
+        }
+
+        // Helper function for file icons
+        function getFileIcon(fileType) {
+            const icons = {
+                'pdf': 'fas fa-file-pdf fa-2x text-danger',
+                'image': 'fas fa-file-image fa-2x text-success',
+                'document': 'fas fa-file-word fa-2x text-primary',
+                'file': 'fas fa-file fa-2x text-secondary'
+            };
+            const iconClass = icons[fileType] || icons.file;
+            return `<i class="${iconClass}"></i>`;
+        }
+
+        // Preview document/image for HOD modal
+        function previewHODDocument(url) {
+            if (url.match(/\.(jpg|jpeg|png|gif|bmp)$/i)) {
+                const previewHTML = `
+                <div class="modal fade" id="hodImagePreviewModal" tabindex="-1">
+                    <div class="modal-dialog modal-xl modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%); color: white;">
+                                <h5 class="modal-title">Document Verification</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <div class="img-preview-container">
+                                    <img src="${url}" class="img-fluid rounded shadow" alt="Document Preview" 
+                                        style="max-height: 70vh; object-fit: contain;">
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <a href="${url}" download class="btn btn-success">
+                                    <i class="fas fa-download"></i> Download
+                                </a>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+                
+                document.body.insertAdjacentHTML('beforeend', previewHTML);
+                new bootstrap.Modal(document.getElementById('hodImagePreviewModal')).show();
+                
+                document.getElementById('hodImagePreviewModal').addEventListener('hidden.bs.modal', function() {
+                    this.remove();
+                });
+            } else {
+                window.open(url, '_blank');
+            }
+        }
+
+        function showHODError(message) {
+            const modalContent = document.getElementById('hodModalContent');
+            const modalLoading = document.getElementById('hodModalLoading');
+            
+            modalLoading.style.display = 'none';
+            modalContent.style.display = 'block';
+            modalContent.innerHTML = `
+                <div class="alert alert-danger">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                        <div>
+                            <h5 class="alert-heading">Error Loading Application</h5>
+                            <p class="mb-0">${message}</p>
+                            <button class="btn btn-sm btn-outline-primary mt-2" onclick="viewApplication(${leaveId})">
+                                <i class="fas fa-redo"></i> Retry
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Approve application
+        function approveApplication(leaveId, staffName) {
+            if (confirm(`Are you sure you want to approve the leave application of ${staffName}?\n\nThis will forward the application to the Principal.`)) {
+                // Submit approval
+                fetch(`/leaves/process-approval/${leaveId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: 'action=approve&remarks=Approved by HOD'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Application approved and forwarded to Principal!');
+                        location.reload();
+                    } else {
+                        alert('Error approving application.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error approving application.');
+                });
+            }
+        }
+        
+        // Show reject modal
+        function showRejectModal(leaveId, staffName) {
+            document.getElementById('rejectLeaveId').value = leaveId;
+            document.getElementById('rejectStaffName').textContent = staffName;
+            document.getElementById('rejectForm').action = `/leaves/process-approval/${leaveId}/`;
+            
+            const rejectModal = new bootstrap.Modal(document.getElementById('rejectModal'));
+            rejectModal.show();
+        }
+        
+        
+        // Calculate days for HOD form - UPDATED VERSION
+        function calculateHodDays() {
+            const startDate = new Date(document.getElementById('hodStartDate').value);
+            const endDate = new Date(document.getElementById('hodEndDate').value);
+            
+            // Get session values
+            const startSession = document.querySelector('input[name="start_session"]:checked')?.value || 'FN';
+            const endSession = document.querySelector('input[name="end_session"]:checked')?.value || 'FN';
+            
+            if (startDate && endDate && startDate <= endDate) {
+                // Calculate days excluding Sundays and considering sessions
+                const totalDays = calculateLeaveDays(startDate, endDate, startSession, endSession);
+                
+                // Update the input field (like Teacher dashboard)
+                const totalDaysInput = document.getElementById('hodTotalDays');
+                let displayText = `${totalDays} day${totalDays !== 1 ? 's' : ''}`;
+                if (totalDays === 0.5) {
+                    displayText += ' (Half day)';
+                }
+                totalDaysInput.value = displayText;
+            } else {
+                document.getElementById('hodTotalDays').value = '';
+            }
+        }
+
+        // Helper function to calculate days according to college policy
+        function calculateLeaveDays(startDate, endDate, startSession, endSession) {
+            if (!startDate || !endDate) return 0;
+            
+            // Reset hours to avoid timezone issues
+            startDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            endDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+            
+            // If same day
+            if (startDate.getTime() === endDate.getTime()) {
+                if (startSession === endSession) {
+                    return 0.5;  // Half day (same session)
+                } else {
+                    return 1.0;  // Full day (FN to AN)
+                }
+            }
+            
+            // Multiple days - count working days excluding Sundays
+            let totalWorkingDays = 0;
+            const currentDate = new Date(startDate);
+            
+            while (currentDate <= endDate) {
+                // Sunday = 0, Monday = 1, etc. (JavaScript: 0=Sunday, 1=Monday...)
+                if (currentDate.getDay() !== 0) { // Not Sunday
+                    totalWorkingDays++;
+                }
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            // Each full working day counts as 1 day
+            let totalDays = totalWorkingDays;
+            
+            // Adjust for sessions
+            if (startSession === 'AN') {
+                totalDays -= 0.5; // First forenoon is working
+            }
+            
+            if (endSession === 'FN') {
+                totalDays -= 0.5; // Last afternoon is working
+            }
+            
+            // Ensure minimum of 0.5 days
+            return Math.max(totalDays, 0.5);
+        }
+
+        // Initialize event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Listen to session radio button changes
+            document.querySelectorAll('input[name="start_session"], input[name="end_session"]').forEach(radio => {
+                radio.addEventListener('change', calculateHodDays);
+            });
+            
+            // Listen to date changes
+            const hodStartDate = document.getElementById('hodStartDate');
+            const hodEndDate = document.getElementById('hodEndDate');
+            
+            if (hodStartDate && hodEndDate) {
+                hodStartDate.addEventListener('change', calculateHodDays);
+                hodEndDate.addEventListener('change', calculateHodDays);
+                
+                // Set min dates to today
+                const today = new Date().toISOString().split('T')[0];
+                hodStartDate.min = today;
+                hodEndDate.min = today;
+                
+                // Trigger calculation on page load if dates are pre-filled
+                if (hodStartDate.value && hodEndDate.value) {
+                    setTimeout(calculateHodDays, 100);
+                }
+            }
+        });
+        
+        // CSRF token helper
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Cancel HOD's own leave
+        function confirmHodCancel(leaveId, leaveType = '') {
+            const message = leaveType 
+                ? `Are you sure you want to cancel your "${leaveType}" leave application?`
+                : 'Are you sure you want to cancel this leave application?';
+            
+            if (confirm(message)) {
+                console.log(`HOD attempting to cancel leave ID: ${leaveId}`);
+                
+                const csrftoken = getCookie('csrftoken');
+                
+                // Send cancel request
+                fetch(`/leaves/cancel/${leaveId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'Content-Type': 'application/json',
+                    },
+                })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    
+                    if (response.status === 403) {
+                        throw new Error('You are not authorized to cancel this leave.');
+                    }
+                    if (response.status === 404) {
+                        throw new Error('Leave not found.');
+                    }
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Response data:', data);
+                    if (data.success) {
+                        alert('✅ ' + (data.message || 'Leave cancelled successfully!'));
+                        // Reload the page after 1 second
+                        setTimeout(() => {
+                            location.reload();
+                        }, 1000);
+                    } else {
+                        alert('❌ Error: ' + (data.error || 'Failed to cancel leave'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('❌ Error: ' + error.message);
+                });
+            }
+        }
+        
+        // Handle HOD form submission
+        document.getElementById('hodLeaveForm').addEventListener('submit', function(e) {
+            const startDate = new Date(document.getElementById('hodStartDate').value);
+            const endDate = new Date(document.getElementById('hodEndDate').value);
+            
+            if (!startDate || !endDate) {
+                e.preventDefault();
+                alert('Please select both start and end dates!');
+                return false;
+            }
+            
+            if (startDate > endDate) {
+                e.preventDefault();
+                alert('Start date cannot be after end date!');
+                return false;
+            }
+            
+            if (startDate < new Date().setHours(0,0,0,0)) {
+                e.preventDefault();
+                alert('Cannot apply for leave in the past!');
+                return false;
+            }
+            
+            return true;
+        });
+        
+        // Handle reject form submission
+        document.getElementById('rejectForm').addEventListener('submit', function(e) {
+            const reason = document.getElementById('rejectReason').value;
+            const form = this;
+            
+            e.preventDefault();
+            
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `action=reject&remarks=${encodeURIComponent(reason)}`
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Application rejected successfully!');
+                    location.reload();
+                } else {
+                    alert('Error rejecting application.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error rejecting application.');
+            });
+        });
+        // HOD's own view details function
+        async function viewLeaveDetails(leaveId) {
+            // Show loading state
+            const modalHTML = `
+            <div class="modal fade" id="leaveDetailsModal" tabindex="-1" aria-labelledby="leaveDetailsModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="leaveDetailsModalLabel">
+                                <i class="fas fa-info-circle"></i> Leave Application Details
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="modalLoading" class="text-center py-5">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading leave details...</p>
+                            </div>
+                            <div id="modalContent" style="display: none;">
+                                <!-- Content will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById('leaveDetailsModal');
+            if (existingModal) existingModal.remove();
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            const modal = new bootstrap.Modal(document.getElementById('leaveDetailsModal'));
+            modal.show();
+            
+            // Fetch leave details from your new API endpoint
+            try {
+                const response = await fetch(`/leaves/get-leave-details/${leaveId}/`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    populateLeaveDetails(data.leave);
+                } else {
+                    showError(data.error || 'Failed to load leave details');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Network error. Please try again.');
+            }
+        }
+
+        // Function to populate modal with leave data
+        function populateLeaveDetails(leave) {
+            const modalContent = document.getElementById('modalContent');
+            const modalLoading = document.getElementById('modalLoading');
+            
+            // Hide loading, show content
+            modalLoading.style.display = 'none';
+            modalContent.style.display = 'block';
+            
+            // Create document section
+            let documentSection = '';
+            if (leave.has_document) {
+                documentSection = `
+                <div class="card mt-3">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="fas fa-paperclip"></i> Supporting Document
+                        </h6>
+                        <span class="badge bg-info">${leave.document_type || 'File'}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                ${getFileIcon(leave.document_type)}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">${leave.document_name}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> Uploaded: ${leave.uploaded_at}
+                                </small>
+                                ${leave.file_size ? `<br><small class="text-muted"><i class="fas fa-hdd"></i> Size: ${leave.file_size}</small>` : ''}
+                            </div>
+                            <div class="btn-group" role="group">
+                                <a href="${leave.document_url}" 
+                                target="_blank" 
+                                class="btn btn-sm btn-outline-primary"
+                                download="${leave.document_name}">
+                                    <i class="fas fa-download"></i> Download
+                                </a>
+                                ${leave.is_image ? `
+                                <button class="btn btn-sm btn-outline-info" onclick="previewDocument('${leave.document_url}')">
+                                    <i class="fas fa-eye"></i> Preview
+                                </button>
+                                ` : leave.document_type === 'pdf' ? `
+                                <a href="${leave.document_url}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-eye"></i> View PDF
+                                </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            } else {
+                documentSection = `
+                <div class="alert alert-light mt-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-info-circle fa-lg text-muted me-3"></i>
+                        <div>
+                            <p class="mb-0">No supporting document uploaded.</p>
+                            <small class="text-muted">The applicant did not attach any supporting document.</small>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            
+            // Create approval timeline
+            let timelineSection = '';
+            if (leave.approval_timeline && leave.approval_timeline.length > 0) {
+                let timelineItems = '';
+                leave.approval_timeline.forEach(item => {
+                    timelineItems += `
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-${item.status === 'Approved' ? 'success' : 'danger'}"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-0">${item.approver}</h6>
+                            <p class="text-muted small mb-1">${item.name}</p>
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-calendar-alt"></i> ${formatToIST(item.date)}
+                                <span class="badge bg-${item.status === 'Approved' ? 'success' : 'danger'} ms-2">
+                                    ${item.status}
+                                </span>
+                            </p>
+                        </div>
+                    </div>`;
+                });
+                
+                timelineSection = `
+                <div class="mt-4">
+                    <h6 class="text-muted border-bottom pb-2">
+                        <i class="fas fa-history me-2"></i> Approval Timeline
+                    </h6>
+                    <div class="timeline mt-3">
+                        ${timelineItems}
+                    </div>
+                </div>`;
+            }
+            
+            // Status badge
+            const statusBadge = getStatusBadge(leave.status, leave.status_color);
+            
+            modalContent.innerHTML = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-muted border-bottom pb-2">
+                        <i class="fas fa-user-circle me-2"></i>Applicant Information
+                    </h6>
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td width="40%"><strong>Name:</strong></td>
+                            <td>${leave.applicant_name}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Department:</strong></td>
+                            <td>${leave.department}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Designation:</strong></td>
+                            <td>${leave.designation}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PEN Number:</strong></td>
+                            <td>${leave.pen_number}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted border-bottom pb-2">
+                        <i class="fas fa-calendar-alt me-2"></i>Leave Details
+                    </h6>
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td width="40%"><strong>Type:</strong></td>
+                            <td>${leave.leave_type}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Period:</strong></td>
+                            <td>${leave.start_date} to ${leave.end_date}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sessions:</strong></td>
+                            <td>${leave.start_session} to ${leave.end_session}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Days:</strong></td>
+                            <td>${leave.number_of_days} day(s)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status:</strong></td>
+                            <td>${statusBadge}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Current Approver:</strong></td>
+                            <td>${leave.current_approver}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <h6 class="text-muted border-bottom pb-2">
+                    <i class="fas fa-comment-alt me-2"></i>Reason for Leave
+                </h6>
+                <div class="p-3 bg-light rounded">
+                    <p class="mb-0">${leave.reason || 'No reason provided'}</p>
+                </div>
+            </div>
+            
+            ${documentSection}
+            ${timelineSection}
+            
+            <style>
+                .timeline {
+                    position: relative;
+                    padding-left: 30px;
+                }
+                .timeline:before {
+                    content: '';
+                    position: absolute;
+                    left: 10px;
+                    top: 0;
+                    bottom: 0;
+                    width: 2px;
+                    background: linear-gradient(to bottom, #4361ee, #3a0ca3);
+                }
+                .timeline-item {
+                    position: relative;
+                    margin-bottom: 20px;
+                }
+                .timeline-marker {
+                    position: absolute;
+                    left: -30px;
+                    top: 5px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    border: 3px solid white;
+                    box-shadow: 0 0 0 3px;
+                }
+                .timeline-content {
+                    padding: 10px 15px;
+                    background: white;
+                    border-radius: 8px;
+                    border-left: 4px solid #4361ee;
+                    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+                }
+                .img-preview-container {
+                    background: #f8f9fa;
+                    border-radius: 10px;
+                    padding: 20px;
+                    border: 2px dashed #dee2e6;
+                }
+            </style>
+            `;
+        }
+
+        // Helper function for file icons
+        function getFileIcon(fileType) {
+            const icons = {
+                'pdf': 'fas fa-file-pdf fa-2x text-danger',
+                'image': 'fas fa-file-image fa-2x text-success',
+                'document': 'fas fa-file-word fa-2x text-primary',
+                'file': 'fas fa-file fa-2x text-secondary'
+            };
+            const iconClass = icons[fileType] || icons.file;
+            return `<i class="${iconClass}"></i>`;
+        }
+
+        // Helper function for status badges
+        function getStatusBadge(status, color) {
+            const statusText = status || 'Unknown';
+            const colorClass = color || 'secondary';
+            return `<span class="badge bg-${colorClass} px-3 py-2">${statusText}</span>`;
+        }
+
+        // Preview document/image
+        function previewDocument(url) {
+            if (url.match(/\.(jpg|jpeg|png|gif|bmp)$/i)) {
+                // For images
+                const previewHTML = `
+                <div class="modal fade" id="imagePreviewModal" tabindex="-1">
+                    <div class="modal-dialog modal-xl modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Document Preview</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <div class="img-preview-container">
+                                    <img src="${url}" class="img-fluid rounded shadow" alt="Document Preview" 
+                                        style="max-height: 70vh; object-fit: contain;">
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <a href="${url}" download class="btn btn-primary">
+                                    <i class="fas fa-download"></i> Download Image
+                                </a>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+                
+                document.body.insertAdjacentHTML('beforeend', previewHTML);
+                new bootstrap.Modal(document.getElementById('imagePreviewModal')).show();
+                
+                // Remove modal when closed
+                document.getElementById('imagePreviewModal').addEventListener('hidden.bs.modal', function() {
+                    this.remove();
+                });
+            } else {
+                // For other documents, open in new tab
+                window.open(url, '_blank');
+            }
+        }
+
+        function showError(message) {
+            const modalContent = document.getElementById('modalContent');
+            const modalLoading = document.getElementById('modalLoading');
+            
+            modalLoading.style.display = 'none';
+            modalContent.style.display = 'block';
+            modalContent.innerHTML = `
+                <div class="alert alert-danger">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                        <div>
+                                    <h5 class="alert-heading">Error</h5>
+                            <p class="mb-0">${message}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!-- templates/accounts/upload_users.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk User Upload - M.A. College{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 overflow-hidden">
+                <div class="card-body text-white p-4" style="background: linear-gradient(135deg, #2b6cb0 0%, #2c5282 100%);">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <div class="bg-white bg-opacity-25 p-3 rounded-circle">
+                                        <i class="fas fa-file-excel fa-2x"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h1 class="h2 mb-1 fw-bold">Bulk User Upload</h1>
+                                    <p class="mb-0">
+                                        <i class="fas fa-user-circle me-2"></i>
+                                        Upload Excel file to create multiple users at once
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-white border-0 py-3">
+                    <h4 class="mb-0 fw-bold text-dark">
+                        <i class="fas fa-upload me-2"></i>Upload Excel File
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Instructions -->
+                    <div class="alert alert-info mb-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>Instructions:</h5>
+                        <ul class="mb-0">
+                            <li>Download the <a href="{% url 'download_template' %}" class="fw-bold">Excel template</a></li>
+                            <li>Fill in user details following the format</li>
+                            <li>Upload the completed file</li>
+                            <li>Review the results before finalizing</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Upload Form -->
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Excel File</label>
+                            <div class="input-group">
+                                {{ form.excel_file }}
+                            </div>
+                            {% if form.excel_file.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.excel_file.errors }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Supported formats: .xlsx, .xls (Max 5MB)
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-upload me-2"></i>Upload & Process
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Excel Format Guide -->
+            <div class="card shadow-lg border-0 mt-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold text-dark">
+                        <i class="fas fa-table me-2"></i>Excel Format Requirements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Column Name</th>
+                                    <th>Required</th>
+                                    <th>Description</th>
+                                    <th>Example</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>name</code></td>
+                                    <td><span class="badge bg-danger">Required</span></td>
+                                    <td>Full name of the staff</td>
+                                    <td>John Doe</td>
+                                </tr>
+                                <tr>
+                                    <td><code>username</code></td>
+                                    <td><span class="badge bg-danger">Required</span></td>
+                                    <td>Unique username for login</td>
+                                    <td>johndoe</td>
+                                </tr>
+                                <tr>
+                                    <td><code>email</code></td>
+                                    <td><span class="badge bg-danger">Required</span></td>
+                                    <td>Email address</td>
+                                    <td>john@macollege.edu</td>
+                                </tr>
+                                <tr>
+                                    <td><code>designation</code></td>
+                                    <td><span class="badge bg-danger">Required</span></td>
+                                    <td>Staff designation</td>
+                                    <td>Assistant Professor</td>
+                                </tr>
+                                <tr>
+                                    <td><code>staff_type</code></td>
+                                    <td><span class="badge bg-danger">Required</span></td>
+                                    <td><code>teaching</code> or <code>non_teaching</code></td>
+                                    <td>teaching</td>
+                                </tr>
+                                <tr>
+                                    <td><code>pen_number</code></td>
+                                    <td><span class="badge bg-warning">Optional</span></td>
+                                    <td>PEN number (if available)</td>
+                                    <td>MAC00123</td>
+                                </tr>
+                                <tr>
+                                    <td><code>phone</code></td>
+                                    <td><span class="badge bg-warning">Optional</span></td>
+                                    <td>Phone number</td>
+                                    <td>9876543210</td>
+                                </tr>
+                                <tr>
+                                    <td><code>department_code</code></td>
+                                    <td><span class="badge bg-warning">Optional</span></td>
+                                    <td>Department code (MAT, PHY, etc.)</td>
+                                    <td>MAT</td>
+                                </tr>
+                                <tr>
+                                    <td><code>password</code></td>
+                                    <td><span class="badge bg-warning">Optional</span></td>
+                                    <td>Custom password (default: username@123)</td>
+                                    <td>secret123</td>
+                                </tr>
+                                <tr>
+                                    <td><code>is_hod</code></td>
+                                    <td><span class="badge bg-warning">Optional</span></td>
+                                    <td><code>TRUE</code> or <code>FALSE</code></td>
+                                    <td>FALSE</td>
+                                </tr>
+                                <tr>
+                                    <td><code>is_teaching_admin</code></td>
+                                    <td><span class="badge bg-warning">Optional</span></td>
+                                    <td><code>TRUE</code> or <code>FALSE</code></td>
+                                    <td>FALSE</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Sidebar -->
+        <div class="col-md-4">
+            {% if results %}
+            <div class="card shadow-lg border-0 sticky-top" style="top: 20px;">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold text-dark">
+                        <i class="fas fa-chart-bar me-2"></i>Upload Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Summary Cards -->
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-3 text-center">
+                                <div class="h3 fw-bold text-success">{{ results.success }}</div>
+                                <div class="small text-muted">Success</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-danger bg-opacity-10 rounded-3 p-3 text-center">
+                                <div class="h3 fw-bold text-danger">{{ results.failed }}</div>
+                                <div class="small text-muted">Failed</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3 text-center">
+                                <div class="h3 fw-bold text-warning">{{ results.skipped }}</div>
+                                <div class="small text-muted">Skipped</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-3 text-center">
+                                <div class="h3 fw-bold text-info">{{ results.success|add:results.failed|add:results.skipped }}</div>
+                                <div class="small text-muted">Total</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Details -->
+                    {% if results.details %}
+                    <h6 class="fw-bold mb-3">Upload Details:</h6>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Row</th>
+                                    <th>Username</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detail in results.details %}
+                                <tr>
+                                    <td>{{ detail.row }}</td>
+                                    <td>{{ detail.username|truncatechars:15 }}</td>
+                                    <td>
+                                        {% if detail.status == 'Success' %}
+                                        <span class="badge bg-success">Success</span>
+                                        {% elif detail.status == 'Failed' %}
+                                        <span class="badge bg-danger">Failed</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Skipped</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Download Report Button -->
+                    <div class="mt-3">
+                        <a href="{% url 'download_upload_report' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-download me-2"></i>Download Full Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- File Upload Style -->
+<style>
+    /* Style the file input */
+    input[type="file"] {
+        padding: 12px;
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        width: 100%;
+        transition: all 0.3s;
+    }
+    
+    input[type="file"]:hover {
+        border-color: #4361ee;
+        background-color: #f8f9fa;
+    }
+    
+    /* Sticky sidebar */
+    .sticky-top {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+    
+    /* Table scroll */
+    .table-responsive::-webkit-scrollbar {
+        width: 5px;
+    }
+    
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}

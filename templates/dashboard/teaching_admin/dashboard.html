@@ -1,0 +1,623 @@
+<!-- templates/dashboard/teaching_admin/dashboard.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teaching Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Dashboard Header - Fixed -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 overflow-hidden">
+                <div class="card-body text-white p-4" style="background: linear-gradient(135deg, #2b6cb0 0%, #2c5282 100%);">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <div class="bg-white bg-opacity-25 p-3 rounded-circle">
+                                        <i class="fas fa-user-tie fa-2x"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h1 class="h2 mb-1 fw-bold">Teaching Admin Dashboard</h1>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-user-circle me-2"></i>
+                                        <span class="me-3">{{ request.user.name|default:request.user.username }}</span>
+                                        {% if request.user.designation %}
+                                        <span class="badge bg-white text-dark ms-2">{{ request.user.designation }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <div class="bg-white bg-opacity-25 px-3 py-2 rounded-pill d-inline-flex align-items-center">
+                                <i class="fas fa-book-reader me-2"></i>
+                                <span class="fw-medium">Register Management</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards with New Color Scheme -->
+
+    <!-- Status Summary Bar - Now with only 2 boxes -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="bg-gradient-light rounded-3 p-4 shadow-sm" style="background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);">
+            <div class="row g-3 text-center justify-content-center">
+                <!-- Box 1: Pending Approvals -->
+                <div class="col-md-6">
+                    <div class="bg-white rounded-4 p-4 shadow-sm h-100">
+                        <div class="text-orange mb-2">
+                            <i class="fas fa-clock fa-3x"></i>
+                        </div>
+                        <div class="h2 fw-bold text-dark">{{ total_pending|default:"0" }}</div>
+                        <div class="small text-muted mt-2">Pending Approvals</div>
+                    </div>
+                </div>
+                
+                <!-- Box 2: To Be Registered -->
+                <div class="col-md-6">
+                    <div class="bg-white rounded-4 p-4 shadow-sm h-100">
+                        <div class="text-emerald mb-2">
+                            <i class="fas fa-clipboard-check fa-3x"></i>
+                        </div>
+                        <div class="h2 fw-bold text-dark">{{ to_be_registered_count|default:"0" }}</div>
+                        <div class="small text-muted mt-2">To Be Registered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Main Applications Card -->
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-white border-0 py-4 px-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-indigo bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="fas fa-list-check fa-lg text-indigo"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-dark">Teaching Staff Leave Applications</h4>
+                            <p class="text-muted mb-0 mt-1">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Only Principal-approved leaves can be registered
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-md-end gap-3">
+                        <div class="input-group" style="max-width: 300px;">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0 shadow-none" 
+                                   placeholder="Search name or PEN..." 
+                                   onkeyup="filterTable()" id="searchInput">
+                        </div>
+                        <button class="btn btn-outline-indigo d-flex align-items-center" 
+                                type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                            <i class="fas fa-filter me-2"></i> Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters Collapse -->
+        <div class="collapse" id="filterCollapse">
+            <div class="card-body border-top bg-light px-4 py-4">
+                <form method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-dark">Status</label>
+                        <select name="status" class="form-select border-indigo">
+                            <option value="">All Status</option>
+                            <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="approved" {% if filters.status == 'approved' %}selected{% endif %}>Approved</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-dark">Registration</label>
+                        <select name="registered" class="form-select border-emerald">
+                            <option value="">All</option>
+                            <option value="not_registered" {% if filters.registered == 'not_registered' %}selected{% endif %}>To Be Registered</option>
+                            <option value="registered" {% if filters.registered == 'registered' %}selected{% endif %}>Already Registered</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-dark">Department</label>
+                        <select name="department" class="form-select border-cyan">
+                            <option value="">All Departments</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if filters.department == dept.id|stringformat:"s" %}selected{% endif %}>
+                                {{ dept.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-dark">Designation</label>
+                        <select name="designation" class="form-select border-orange">
+                            <option value="">All Designations</option>
+                            {% for designation in designations %}
+                            <option value="{{ designation }}" {% if filters.designation == designation %}selected{% endif %}>
+                                {{ designation }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="d-flex gap-2 pt-2">
+                            <button type="submit" class="btn btn-indigo px-4">
+                                <i class="fas fa-search me-2"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'teaching_admin_dashboard' %}" class="btn btn-outline-secondary px-4">
+                                <i class="fas fa-times me-2"></i> Clear All
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="card-body p-0">
+            {% if leaves %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="applicationsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4" width="50">#</th>
+                            <th width="220">STAFF DETAILS</th>
+                            <th width="200">LEAVE DETAILS</th>
+                            <th width="120">STATUS</th>
+                            <th width="120">MOBILE</th>
+                            <th class="text-center" width="150">REGISTER ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leaves %}
+                        <tr class="border-bottom {% if leave.status == 'pending' %}table-warning-light{% elif leave.status == 'approved' and not leave.added_to_register %}table-emerald-light{% endif %}">
+                            <td class="ps-4 fw-bold text-dark">{{ forloop.counter }}</td>
+                            
+                            <!-- Staff Details -->
+                            <td>
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0 me-3">
+                                        <div class="bg-indigo bg-opacity-10 rounded-circle p-2">
+                                            <i class="fas fa-user text-indigo"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold text-dark mb-1">{{ leave.applicant.name|default:leave.applicant.username }}</div>
+                                        <div class="small text-muted">
+                                            <div><i class="fas fa-id-card me-1"></i> PEN: {{ leave.applicant.pen_number|default:"-" }}</div>
+                                            <div><i class="fas fa-briefcase me-1"></i> {{ leave.applicant.designation|default:"-" }}</div>
+                                            <div><i class="fas fa-building me-1"></i> {{ leave.applicant.department.name|default:"-" }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <!-- Leave Details -->
+                            <td>
+                                <div class="fw-bold text-indigo mb-1">{{ leave.leave_type.name }}</div>
+                                <div class="small text-muted mb-1">
+                                    <i class="far fa-calendar me-1"></i>
+                                    <strong>
+                                        {{ leave.start_date|date:"d M Y" }}
+                                        {% if leave.end_date and leave.end_date != leave.start_date %} 
+                                        - {{ leave.end_date|date:"d M Y" }}
+                                        {% endif %}
+                                    </strong>
+                                    
+                                    <!-- Applied Date (NEW) -->
+                                    <br>
+                                    <i class="fas fa-paper-plane me-1"></i>
+                                    <span class="text-dark">Applied: {{ leave.applied_date|date:"d M Y, h:i A" }}</span>
+                                    
+                                    <!-- Days Count -->
+                                    <br>
+                                    <i class="fas fa-calendar-day me-1"></i>
+                                    <strong class="text-dark">
+                                        {{ leave.num_days }} day{{ leave.num_days|pluralize }}
+                                        {% if leave.num_days == 0.5 %}
+                                            (Half day)
+                                        {% endif %}
+                                    </strong>
+                                    
+                                    <!-- Optional: Show sessions only if needed (commented out) -->
+                                    <!--
+                                    <div class="mt-1">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {% if leave.start_session and leave.end_session and leave.start_date == leave.end_date %}
+                                                {% if leave.start_session == leave.end_session %}
+                                                    {{ leave.start_session }} only
+                                                {% else %}
+                                                    {{ leave.start_session }} to {{ leave.end_session }}
+                                                {% endif %}
+                                            {% elif leave.start_session or leave.end_session %}
+                                                {% if leave.start_session %}Start: {{ leave.start_session }}{% endif %}
+                                                {% if leave.end_session %} | End: {{ leave.end_session }}{% endif %}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    -->
+                                </div>
+                                
+                                {% if leave.reason %}
+                                <div class="small">
+                                    <i class="far fa-comment me-1 text-muted"></i>
+                                    <span class="text-muted">{{ leave.reason|truncatechars:40 }}</span>
+                                </div>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- Status -->
+                            <td>
+                                {% if leave.status == 'pending' %}
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-orange bg-opacity-20 rounded-circle p-2 me-2">
+                                            <i class="fas fa-clock text-orange"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="badge bg-orange">Pending</span>
+                                        <div class="small text-muted mt-1">
+                                            At: {{ leave.current_approver|title }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% elif leave.status == 'approved' %}
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-emerald bg-opacity-20 rounded-circle p-2 me-2">
+                                            <i class="fas fa-check-circle text-emerald"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="badge bg-emerald">Approved</span>
+                                        <div class="small text-muted mt-1">
+                                            By: Principal
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- Mobile -->
+                            <td>
+                                {% if leave.applicant.phone %}
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 me-2">
+                                        <div class="bg-cyan bg-opacity-20 rounded-circle p-2">
+                                            <i class="fas fa-phone text-cyan"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="fw-medium text-dark">{{ leave.applicant.phone }}</div>
+                                        <div class="small text-muted">Mobile</div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <span class="text-muted small">Not available</span>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- Register Action -->
+                            <td class="text-center">
+                                {% if leave.status == 'approved' %}
+                                    {% if leave.added_to_register %}
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <div class="bg-indigo bg-opacity-10 p-2 rounded-circle me-2">
+                                            <i class="fas fa-check text-indigo"></i>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-indigo">Registered</span>
+                                            <div class="small text-muted">Added to register</div>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="leave_id" value="{{ leave.id }}">
+                                        <button type="submit" name="mark_registered" 
+                                                class="btn btn-emerald px-3 py-2">
+                                            <i class="fas fa-book-medical me-2"></i>
+                                            Mark as Added
+                                        </button>
+                                        <div class="small text-muted mt-1">
+                                            <i class="fas fa-graduation-cap me-1"></i>
+                                            Principal approved
+                                        </div>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                <div class="text-center py-2">
+                                    <div class="bg-light rounded-circle p-3 d-inline-block mb-2">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </div>
+                                    <div class="small text-muted">
+                                        Awaiting<br>Principal approval
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <div class="bg-light rounded-circle p-4 d-inline-block">
+                        <i class="fas fa-inbox fa-3x text-muted"></i>
+                    </div>
+                </div>
+                <h4 class="text-muted mb-3">No Leave Applications Found</h4>
+                <p class="text-muted mb-4">There are currently no teaching staff leave applications.</p>
+                {% if filters.status or filters.department or filters.designation or filters.registered %}
+                <a href="{% url 'teaching_admin_dashboard' %}" class="btn btn-indigo">
+                    <i class="fas fa-times me-2"></i> Clear Filters
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Card Footer -->
+        <div class="card-footer bg-white border-top py-3 px-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Showing {{ leaves.count }} application(s)
+                    </small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-indigo active" onclick="showAll()">
+                            All ({{ leaves.count }})
+                        </button>
+                        <button type="button" class="btn btn-outline-orange" onclick="showPending()">
+                            Pending ({{ total_pending|default:"0" }})
+                        </button>
+                        <button type="button" class="btn btn-outline-emerald" onclick="showToRegister()">
+                            To Register ({{ to_be_registered_count|default:"0" }})
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Messages Toast -->
+{% if messages %}
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    {% for message in messages %}
+    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-emerald text-white">
+            <strong class="me-auto">
+                <i class="fas fa-check-circle me-1"></i>
+                Success
+            </strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body">
+            {{ message }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<style>
+    /* New Color Variables */
+    :root {
+        --indigo: #5c6ac4;
+        --indigo-light: #e0e7ff;
+        --emerald: #10b981;
+        --emerald-light: #d1fae5;
+        --orange: #f59e0b;
+        --orange-light: #fef3c7;
+        --cyan: #06b6d4;
+        --cyan-light: #cffafe;
+    }
+    
+    /* Color Classes */
+    .bg-indigo { background-color: var(--indigo) !important; }
+    .text-indigo { color: var(--indigo) !important; }
+    .border-indigo { border-color: var(--indigo) !important; }
+    .btn-indigo { 
+        background-color: var(--indigo) !important; 
+        border-color: var(--indigo) !important;
+        color: white !important;
+    }
+    .btn-indigo:hover {
+        background-color: #4f5bb1 !important;
+        border-color: #4f5bb1 !important;
+    }
+    .btn-outline-indigo {
+        color: var(--indigo) !important;
+        border-color: var(--indigo) !important;
+    }
+    .btn-outline-indigo:hover {
+        background-color: var(--indigo) !important;
+        color: white !important;
+    }
+    
+    .bg-emerald { background-color: var(--emerald) !important; }
+    .text-emerald { color: var(--emerald) !important; }
+    .border-emerald { border-color: var(--emerald) !important; }
+    .btn-emerald { 
+        background-color: var(--emerald) !important; 
+        border-color: var(--emerald) !important;
+        color: white !important;
+    }
+    
+    .bg-orange { background-color: var(--orange) !important; }
+    .text-orange { color: var(--orange) !important; }
+    .border-orange { border-color: var(--orange) !important; }
+    .btn-outline-orange {
+        color: var(--orange) !important;
+        border-color: var(--orange) !important;
+    }
+    
+    .bg-cyan { background-color: var(--cyan) !important; }
+    .text-cyan { color: var(--cyan) !important; }
+    .border-cyan { border-color: var(--cyan) !important; }
+    
+    /* Table Row Colors */
+    .table-warning-light {
+        background-color: rgba(245, 158, 11, 0.05) !important;
+    }
+    .table-emerald-light {
+        background-color: rgba(16, 185, 129, 0.05) !important;
+    }
+    .table-warning-light:hover,
+    .table-emerald-light:hover {
+        background-color: rgba(0, 0, 0, 0.03) !important;
+    }
+    
+    /* Card Styling */
+    .stat-card {
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+    }
+    
+    /* Progress Bars */
+    .progress {
+        background-color: #f1f5f9;
+    }
+    
+    /* Badge Styling */
+    .badge {
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+    }
+    
+    /* Table Styling */
+    .table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        color: #64748b;
+        border-bottom: 2px solid #e2e8f0;
+        letter-spacing: 0.5px;
+    }
+    .table td {
+        padding: 1rem 0.75rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    /* Gradient Background */
+    .bg-gradient-light {
+        background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+    }
+</style>
+
+<script>
+    // Simple table filtering
+    function filterTable() {
+        const input = document.getElementById('searchInput');
+        const filter = input.value.toLowerCase();
+        const table = document.getElementById('applicationsTable');
+        const tr = table.getElementsByTagName('tr');
+        
+        for (let i = 1; i < tr.length; i++) {
+            const td = tr[i].getElementsByTagName('td')[1]; // Staff details column
+            if (td) {
+                const txtValue = td.textContent || td.innerText;
+                if (txtValue.toLowerCase().indexOf(filter) > -1) {
+                    tr[i].style.display = '';
+                } else {
+                    tr[i].style.display = 'none';
+                }
+            }
+        }
+    }
+    
+    // Show all rows
+    function showAll() {
+        const rows = document.querySelectorAll('#applicationsTable tbody tr');
+        rows.forEach(row => row.style.display = '');
+        updateFilterButtons('all');
+    }
+    
+    // Show only pending
+    function showPending() {
+        const rows = document.querySelectorAll('#applicationsTable tbody tr');
+        rows.forEach(row => {
+            if (row.querySelector('.badge.bg-orange')) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        updateFilterButtons('pending');
+    }
+    
+    // Show only to register (approved but not registered)
+    function showToRegister() {
+        const rows = document.querySelectorAll('#applicationsTable tbody tr');
+        rows.forEach(row => {
+            if (row.querySelector('.btn-emerald') && row.querySelector('.badge.bg-emerald')) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        updateFilterButtons('register');
+    }
+    
+    // Update active filter button
+    function updateFilterButtons(active) {
+        const buttons = document.querySelectorAll('.btn-group .btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        if (active === 'all') {
+            document.querySelector('.btn-outline-indigo').classList.add('active');
+        } else if (active === 'pending') {
+            document.querySelector('.btn-outline-orange').classList.add('active');
+        } else if (active === 'register') {
+            document.querySelector('.btn-outline-emerald').classList.add('active');
+        }
+    }
+    
+    // Auto-hide toast after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        var toasts = document.querySelectorAll('.toast');
+        toasts.forEach(function(toast) {
+            setTimeout(function() {
+                var bsToast = bootstrap.Toast.getInstance(toast);
+                if (bsToast) {
+                    bsToast.hide();
+                }
+            }, 5000);
+        });
+    });
+</script>
+{% endblock %}

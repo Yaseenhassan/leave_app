@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - College Leave System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-university"></i> College Leave System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-user"></i> {{ user.name }}
+                </span>
+                <a class="nav-link" href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'dashboard' %}">
+                                <i class="fas fa-home"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active">My Profile</li>
+                    </ol>
+                </nav>
+                
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user-circle"></i> My Profile
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Personal Information</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th width="40%">Full Name:</th>
+                                                <td>{{ user.name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Username:</th>
+                                                <td>{{ user.username }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Email:</th>
+                                                <td>{{ user.email }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Phone:</th>
+                                                <td>{{ user.phone }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Professional Information</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th width="40%">Designation:</th>
+                                                <td>{{ user.designation }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>PEN Number:</th>
+                                                <td>{% if user.pen_number %}{{ user.pen_number }}{% else %}Not Provided{% endif %}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Department:</th>
+                                                <td>{% if user.department %}{{ user.department.name }}{% else %}Administration{% endif %}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Staff Type:</th>
+                                                <td>{{ user.get_staff_type_display }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Role Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <th width="30%">Primary Role:</th>
+                                        <td><span class="badge bg-primary">{{ user.get_role|title }}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Additional Roles:</th>
+                                        <td>
+                                            {% if user.is_hod %}
+                                                <span class="badge bg-success me-1">HOD</span>
+                                            {% endif %}
+                                            {% if user.is_superintendent %}
+                                                <span class="badge bg-success me-1">Superintendent</span>
+                                            {% endif %}
+                                            {% if user.is_principal %}
+                                                <span class="badge bg-success me-1">Principal</span>
+                                            {% endif %}
+                                            {% if user.is_teaching_admin %}
+                                                <span class="badge bg-info me-1">Teaching Admin</span>
+                                            {% endif %}
+                                            {% if user.is_non_teaching_admin %}
+                                                <span class="badge bg-info me-1">Non-Teaching Admin</span>
+                                            {% endif %}
+                                            {% if not user.is_hod and not user.is_superintendent and not user.is_principal and not user.is_teaching_admin and not user.is_non_teaching_admin %}
+                                                <span class="text-muted">No additional roles</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Account Status:</th>
+                                        <td>
+                                            {% if user.is_active %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                            <a href="/admin/" class="btn btn-outline-secondary ms-2">
+                                <i class="fas fa-cog"></i> Admin Panel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
